@@ -8,7 +8,7 @@
 Dipendenze: PyMuPDF, Pillow, ebooklib, (rarfile opzionale)
 """
 
-import os, sys, io, zipfile, threading, tempfile, shutil, time
+import os, re, sys, io, zipfile, threading, tempfile, shutil, time
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
@@ -96,6 +96,19 @@ PIL_FMT = {
 # ═══════════════════════════════════════════════════════════════════════════════
 #  MOTORE DI CONVERSIONE
 # ═══════════════════════════════════════════════════════════════════════════════
+
+def natural_key(name: str):
+    """Ordina page2 prima di page10."""
+    return [int(p) if p.isdigit() else p.lower() for p in re.split(r"(\d+)", name)]
+
+
+def free_path(out_path: str, src_path: str) -> str:
+    """Se il risultato cadrebbe sul file di partenza, cambia nome per non sovrascriverlo."""
+    if os.path.normcase(os.path.abspath(out_path)) != os.path.normcase(os.path.abspath(src_path)):
+        return out_path
+    root, ext = os.path.splitext(out_path)
+    return f"{root}_convertito{ext}"
+
 
 def detect_format(path: str) -> Optional[str]:
     ext = Path(path).suffix.lower()
@@ -222,7 +235,8 @@ def cbz_to_pil_images(cbz_path: str) -> List[Image.Image]:
     with zipfile.ZipFile(cbz_path, "r") as zf:
         names = sorted([n for n in zf.namelist()
                         if Path(n).suffix.lower() in
-                        (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff")])
+                        (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff")],
+                       key=natural_key)
         for name in names:
             data = zf.read(name)
             img = Image.open(io.BytesIO(data))
@@ -243,7 +257,8 @@ def cbr_to_pil_images(cbr_path: str) -> List[Image.Image]:
     with rarfile.RarFile(cbr_path) as rf:
         names = sorted([n for n in rf.namelist()
                         if Path(n).suffix.lower() in
-                        (".jpg", ".jpeg", ".png", ".webp", ".bmp")])
+                        (".jpg", ".jpeg", ".png", ".webp", ".bmp")],
+                       key=natural_key)
         for name in names:
             data = rf.read(name)
             img = Image.open(io.BytesIO(data))
@@ -261,7 +276,7 @@ def epub_to_pil_images(epub_path: str) -> List[Image.Image]:
     book = ep.read_epub(epub_path)
     images = []
     items = list(book.get_items_of_type(ebooklib.ITEM_IMAGE))
-    items.sort(key=lambda x: x.file_name)
+    items.sort(key=lambda x: natural_key(x.file_name))
     for item in items:
         try:
             img = Image.open(io.BytesIO(item.content))
@@ -336,21 +351,21 @@ def convert(src_path: str, out_fmt: str, out_dir: str,
 
     # ── Fase 2: output ──────────────────────────────────────────────────────
     if out_fmt == "PDF":
-        out_path = os.path.join(out_dir, f"{base}.pdf")
+        out_path = free_path(os.path.join(out_dir, f"{base}.pdf"), src_path)
         progress_cb(60, "Creazione PDF…")
         pil_images_to_pdf(images, out_path)
         progress_cb(100, "✅ PDF creato!")
         return out_path
 
     elif out_fmt == "CBZ":
-        out_path = os.path.join(out_dir, f"{base}.cbz")
+        out_path = free_path(os.path.join(out_dir, f"{base}.cbz"), src_path)
         progress_cb(60, "Creazione CBZ…")
         pil_images_to_cbz(images, out_path, img_fmt="JPG", quality=quality)
         progress_cb(100, "✅ CBZ creato!")
         return out_path
 
     elif out_fmt == "EPUB":
-        out_path = os.path.join(out_dir, f"{base}.epub")
+        out_path = free_path(os.path.join(out_dir, f"{base}.epub"), src_path)
         progress_cb(60, "Creazione EPUB…")
         pil_images_to_epub(images, out_path, title=base,
                            img_fmt="JPG", quality=quality)
@@ -360,7 +375,7 @@ def convert(src_path: str, out_fmt: str, out_dir: str,
     elif out_fmt in PIL_FMT:
         if len(images) == 1:
             ext = ".jpg" if out_fmt == "JPG" else f".{out_fmt.lower()}"
-            out_path = os.path.join(out_dir, f"{base}{ext}")
+            out_path = free_path(os.path.join(out_dir, f"{base}{ext}"), src_path)
             progress_cb(60, f"Salvataggio {out_fmt}…")
             pil_name = PIL_FMT[out_fmt]
             if pil_name == "JPEG":
@@ -468,7 +483,7 @@ class ConverterApp(tk.Tk):
 
         # Footer
         tk.Label(self,
-                 text="NobuBookConverter v1.0  •  by nobu  •  PDF·CBZ·EPUB·Immagini",
+                 text="NobuBookConverter v1.0.1  •  by nobu  •  PDF·CBZ·EPUB·Immagini",
                  font=("Segoe UI", 8), fg=FG2, bg=BG
                  ).pack(pady=(0, 4))
 
