@@ -1,0 +1,12 @@
+# Python and builds
+__pycache__/
+*.pyc
+venv/
+.venv/
+build/
+dist/
+*.exe
+
+# local data
+.env
+*.log

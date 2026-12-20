@@ -1,0 +1,88 @@
+╔══════════════════════════════════════════════════════════╗
+║          NobuBookConverter v1.0  by nobu                 ║
+║   PDF · CBZ · CBR · EPUB · JPG · PNG · WebP · TIFF · BMP║
+╚══════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════
+ INSTALLAZIONE RAPIDA (crea il .exe)
+═══════════════════════════════════════════════════════════
+
+  1. Assicurati di avere Python installato:
+     → https://www.python.org/downloads/
+     → IMPORTANTE: durante l'installazione spunta
+       "Add Python to PATH"
+
+  2. Fai DOPPIO CLIC su:  build_exe.bat
+
+  3. Attendi 2-3 minuti (installa librerie e compila)
+
+  4. Il file "NobuBookConverter.exe" apparirà
+     nella stessa cartella. Fatto!
+
+═══════════════════════════════════════════════════════════
+ AVVIO RAPIDO (senza compilare)
+═══════════════════════════════════════════════════════════
+
+  → Fai doppio clic su: run_direct.bat
+  (richiede Python installato)
+
+═══════════════════════════════════════════════════════════
+ FORMATI SUPPORTATI
+═══════════════════════════════════════════════════════════
+
+  SORGENTI:
+    PDF, CBZ, CBR, EPUB,
+    JPG, PNG, WebP, TIFF, BMP
+
+  OUTPUT:
+    PDF, CBZ, EPUB,
+    JPG, PNG, WebP, TIFF, BMP
+
+  CONVERSIONI PRINCIPALI:
+    PDF  → JPG, PNG, WebP, TIFF, BMP, CBZ, EPUB
+    CBZ  → PDF, JPG, PNG, WebP, TIFF, BMP, EPUB
+    CBR  → PDF, CBZ, JPG, PNG, WebP, TIFF, BMP, EPUB
+    EPUB → PDF, CBZ, JPG, PNG
+    JPG  → PDF, CBZ, EPUB, PNG, WebP, TIFF, BMP
+    PNG  → PDF, CBZ, EPUB, JPG, WebP, TIFF, BMP
+    WebP → PDF, CBZ, EPUB, JPG, PNG, TIFF, BMP
+    TIFF → PDF, CBZ, EPUB, JPG, PNG, WebP, BMP
+    BMP  → PDF, CBZ, EPUB, JPG, PNG, WebP, TIFF
+
+═══════════════════════════════════════════════════════════
+ COME USARE L'APP
+═══════════════════════════════════════════════════════════
+
+  1. Clicca "Aggiungi file" per selezionare
+     uno o più file (anche misto di formati)
+     OPPURE "Aggiungi cartella" per convertire
+     un'intera cartella in batch.
+
+  2. Scegli il "Formato output" dal menu.
+
+  3. Imposta DPI (per PDF) e Qualità immagine.
+
+  4. Scegli la cartella di output (default: Desktop).
+
+  5. Clicca "CONVERTI ADESSO" e attendi.
+
+═══════════════════════════════════════════════════════════
+ NOTE TECNICHE
+═══════════════════════════════════════════════════════════
+
+  - CBR richiede anche "unrar" installato nel sistema
+    (https://www.rarlab.com/rar_add.htm)
+
+  - DPI 150 = buona qualità, file piccolo
+  - DPI 200-300 = alta qualità, file grande
+
+  - Qualità 90% = ottima per JPG/WebP
+  - Qualità 70% = file più piccolo
+
+  Librerie usate:
+    PyMuPDF  → rendering PDF
+    Pillow   → conversione immagini
+    ebooklib → creazione/lettura EPUB
+    rarfile  → lettura CBR (opzionale)
+
+═══════════════════════════════════════════════════════════
